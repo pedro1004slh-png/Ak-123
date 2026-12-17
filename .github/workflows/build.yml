@@ -1,0 +1,35 @@
+name: Compilar Academia Kanto
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rom:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar o compilador
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev python3
+
+      - name: Compilar
+        run: |
+          make -j$(nproc) -O all
+          mv pokefirered.gba AcademiaKanto.gba
+
+      # So guarda o jogo para baixar se o repositorio for privado
+      - name: Guardar o jogo
+        if: github.event.repository.private
+        uses: actions/upload-artifact@v4
+        with:
+          name: AcademiaKanto
+          path: AcademiaKanto.gba
+          if-no-files-found: error
+          retention-days: 14
